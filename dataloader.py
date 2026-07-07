@@ -37,15 +37,15 @@ def get_dataloaders(train_df, test_df, batch_size=32):
         train_dataset,
         batch_size=batch_size,
         shuffle=True,
-        num_workers=2,       # parallel image loading
-        pin_memory=True      # faster GPU transfer
+        num_workers=0,
+        pin_memory=True
     )
 
     test_loader = DataLoader(
         test_dataset,
         batch_size=batch_size,
-        shuffle=False,       # never shuffle test data
-        num_workers=2,
+        shuffle=False,
+        num_workers=0,
         pin_memory=True
     )
 
