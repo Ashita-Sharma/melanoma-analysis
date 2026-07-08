@@ -60,7 +60,8 @@ print("\nSaved train.csv and test.csv")
 # Computing class weights for weighted loss
 class_counts = train_df['label'].value_counts().sort_index()
 total = len(train_df)
-class_weights = total / (len(class_counts) * class_counts)
+# Softer weighting, square root dampens extreme imbalance
+class_weights = np.sqrt(total / (len(class_counts) * class_counts))
 class_weights = class_weights / class_weights.sum()
 
 print("\nClass weights (higher = rarer class gets more attention):")

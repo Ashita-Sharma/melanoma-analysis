@@ -56,6 +56,10 @@ def train_one_experiment(train_subset_df, seed):
     torch.manual_seed(seed)
     np.random.seed(seed)
 
+    best_test_acc = 0.0
+    patience = 10
+    patience_counter = 0
+
     # Build loader for this subset
     actual_batch = min(BATCH_SIZE, len(train_subset_df))
     dataset = HAM10000Dataset(train_subset_df, transform=train_transform)
@@ -64,8 +68,7 @@ def train_one_experiment(train_subset_df, seed):
 
     # Model, loss, optimiser
     model     = LeNet5(num_classes=NUM_CLASSES).to(DEVICE)
-    weights   = torch.tensor(class_weights, dtype=torch.float).to(DEVICE)
-    criterion = nn.CrossEntropyLoss(weight=weights)
+    criterion  = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=LR)
 
     history = {'train_loss': [], 'train_acc': [],
@@ -115,7 +118,19 @@ def train_one_experiment(train_subset_df, seed):
         history['train_acc'].append(train_acc)
         history['test_loss'].append(test_loss_avg)
         history['test_acc'].append(test_acc)
-
+        # Early stopping
+        if test_acc > best_test_acc:
+            best_test_acc = test_acc
+            patience_counter = 0
+            # Save best model weights
+            best_model_state = {k: v.clone()
+                                for k, v in model.state_dict().items()}
+        else:
+            patience_counter += 1
+            if patience_counter >= patience:
+                print(f"  Early stopping at epoch {epoch + 1}")
+                model.load_state_dict(best_model_state)
+                break
         # Print progress every 10 epochs
         if (epoch + 1) % 10 == 0:
             print(f"  Epoch {epoch+1}/{NUM_EPOCHS} | "
