@@ -79,3 +79,61 @@ sample_counts = [8012, 4006, 2003, 801, 400, 80]
 for label, samples, mean, std in zip(TIER_LABELS, sample_counts, means, stds):
     print(f"{label:<10} {samples:<12} {mean*100:>9.2f}% {std*100:>7.2f}%")
 print("="*55)
+
+# Loading RF results
+with open('rf_results.json', 'r') as f:
+    rf_results = json.load(f)
+
+DATA_TIERS  = [1.0, 0.5, 0.25, 0.1, 0.05, 0.01]
+TIER_LABELS = ['100%', '50%', '25%', '10%', '5%', '1%']
+
+rf_means, rf_stds = [], []
+for tier in DATA_TIERS:
+    accs = [run['test_acc'] for run in rf_results[str(tier)]]
+    rf_means.append(np.mean(accs))
+    rf_stds.append(np.std(accs))
+
+rf_means = np.array(rf_means)
+rf_stds  = np.array(rf_stds)
+
+# Combined comparison plot
+plt.figure(figsize=(10, 6))
+
+# LeNet-5
+plt.plot(TIER_LABELS, means * 100, 'b-o',
+         linewidth=2, markersize=8, label='LeNet-5 (CNN)')
+plt.fill_between(range(len(TIER_LABELS)),
+                 (means - stds) * 100,
+                 (means + stds) * 100,
+                 alpha=0.15, color='blue')
+
+# Random Forest
+plt.plot(TIER_LABELS, rf_means * 100, 'r-s',
+         linewidth=2, markersize=8, label='Random Forest')
+plt.fill_between(range(len(TIER_LABELS)),
+                 (rf_means - rf_stds) * 100,
+                 (rf_means + rf_stds) * 100,
+                 alpha=0.15, color='red')
+
+plt.xlabel('Training Data Size', fontsize=13)
+plt.ylabel('Test Accuracy (%)', fontsize=13)
+plt.title('LeNet-5 vs Random Forest: Data Efficiency Comparison\n(HAM10000, 7 classes)',
+          fontsize=14)
+plt.ylim(45, 80)
+plt.grid(True, alpha=0.3)
+plt.legend(fontsize=12)
+plt.tight_layout()
+plt.savefig('comparison_plot.png', dpi=150)
+plt.show()
+print("Saved comparison_plot.png")
+
+# Final Summary
+print("\n" + "="*65)
+print(f"{'Tier':<8} {'Samples':<10} {'LeNet-5':>10} {'RF':>10} {'Gap':>8}")
+print("="*65)
+sample_counts = [8012, 4006, 2003, 801, 400, 80]
+for label, samples, lm, rm in zip(TIER_LABELS, sample_counts,
+                                   means, rf_means):
+    gap = (lm - rm) * 100
+    print(f"{label:<8} {samples:<10} {lm*100:>9.2f}% {rm*100:>9.2f}% {gap:>+7.2f}%")
+print("="*65)
