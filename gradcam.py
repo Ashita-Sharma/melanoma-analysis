@@ -112,7 +112,7 @@ def visualise_gradcam_across_tiers(test_df, tiers, seed=0):
     for cls_idx, cls_name in enumerate(CLASS_NAMES):
         subset = test_df[test_df['label'] == cls_idx]
         if len(subset) > 0:
-            class_samples[cls_name] = subset.iloc[0]
+            class_samples[cls_name] = subset.iloc[1]
 
     for cls_name, row in class_samples.items():
         img_path     = row['path']
@@ -156,15 +156,15 @@ def visualise_gradcam_across_tiers(test_df, tiers, seed=0):
         plt.suptitle(f'Grad-CAM: {cls_name} across data tiers',
                      fontsize=13, fontweight='bold')
         plt.tight_layout()
-        plt.savefig(f'gradcam_{cls_name}.png', dpi=150,
+        plt.savefig(f'gradcam_{cls_name}_50.png', dpi=150,
                     bbox_inches='tight')
         plt.close()
-        print(f"Saved gradcam_{cls_name}.png")
+        print(f"Saved gradcam_{cls_name}_50.png")
 
 
 if __name__ == '__main__':
     test_df = pd.read_csv('test.csv')
-    TIERS   = [1.0, 0.25, 0.1, 0.01]  # 4 key tiers for now
+    TIERS   = [1.0, 0.5, 0.25, 0.1, 0.01]   # 5 key tiers for now
 
     print("Generating Grad-CAM visualisations...")
     visualise_gradcam_across_tiers(test_df, TIERS, seed=0)
