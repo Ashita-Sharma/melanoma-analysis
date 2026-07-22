@@ -135,8 +135,7 @@ def visualise_gradcam_across_tiers(test_df, tiers, seed=0):
                 model      = load_model(ckpt)
                 target_layer = model.block2[0]  # last conv layer
                 gradcam    = GradCAM(model, target_layer)
-                cam, pred_idx = gradcam.generate(input_tensor,
-                                                 class_idx=true_label)
+                cam, pred_idx = gradcam.generate(input_tensor, class_idx=None)
                 overlay, _  = overlay_gradcam(original_img, cam)
                 pred_name   = CLASS_NAMES[pred_idx]
 
